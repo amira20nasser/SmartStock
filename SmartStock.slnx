@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="SmartStock.Application/SmartStock.Application.csproj" Id="6464eb64-5db1-4a8a-b3f1-6584dc3035f7" />
+  <Project Path="SmartStock.Domain/SmartStock.Domain.csproj" Id="edf1298e-b171-42f9-a2a6-efa16a7b8e14" />
+  <Project Path="SmartStock.Infrastructure/SmartStock.Infrastructure.csproj" Id="3d8c05cf-4cc9-409f-b8b0-27c7a43ec3fe" />
+  <Project Path="SmartStock/SmartStock.csproj" />
+</Solution>
