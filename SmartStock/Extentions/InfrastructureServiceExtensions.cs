@@ -15,7 +15,7 @@ namespace SmartStock.Extentions
                 options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
 
             services.AddIdentity<ApplicationUser, IdentityRole>()
-                .AddEntityFrameworkStores<SmartStockDbContext>();
+                .AddEntityFrameworkStores<SmartStockDbContext>().AddDefaultTokenProviders();
 
             return services;
         }
