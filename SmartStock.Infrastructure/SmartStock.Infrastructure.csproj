@@ -11,7 +11,10 @@
     <Folder Include="Persistence\Data\Configuration\" />
     <Folder Include="Persistence\Data\Migrations\" />
     <Folder Include="Persistence\Data\DataSeed\" />
-    <Folder Include="Persistence\Data\Context\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SmartStock.Application\SmartStock.Application.csproj" />
   </ItemGroup>
 
 </Project>
