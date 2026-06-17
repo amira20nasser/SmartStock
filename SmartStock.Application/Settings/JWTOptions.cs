@@ -1,14 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿namespace SmartStock.Application.Settings;
 
-namespace SmartStock.Application.Settings
+public sealed class JWTOptions
 {
-    public class JWTOptions
-    {
-        public string Key { get; set; }
-        public string Issuer { get; set; }
-        public string Audience { get; set; }
-        public int DurationInDays { get; set; }
-    }
+    public const string SectionName = "JWT";
+
+    public string Key { get; set; } = string.Empty;
+
+    public string Issuer { get; set; } = string.Empty;
+
+    public string Audience { get; set; } = string.Empty;
+
+    public int DurationInDays { get; set; }
 }
