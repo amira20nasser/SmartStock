@@ -11,7 +11,8 @@ public static class RoleSeeder
         {
             Roles.Admin,
             Roles.InventoryManager,
-            Roles.WarehouseStaff
+            Roles.WarehouseStaff,
+            Roles.User,
         };
 
         foreach (var role in roles)

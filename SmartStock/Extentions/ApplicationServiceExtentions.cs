@@ -1,20 +1,20 @@
-﻿using SmartStock.Domain.Constants;
+﻿using SmartStock.Application.DependencyInjection;
 
-namespace SmartStock.Extentions
+namespace SmartStock.Extentions;
+
+public static class ApplicationServiceExtensions
 {
-    public static class ApplicationServiceExtensions
+    public static IServiceCollection AddApplication(this IServiceCollection services)
     {
-        public static IServiceCollection AddApplication(this IServiceCollection services)
+        services.AddControllers();
+        services.AddApplicationServices();
+
+        services.AddAuthorization(options =>
         {
-            services.AddControllers();
+            // options.AddPolicy("CanManageProducts", policy =>
+            //     policy.RequireClaim("permission", Permissions.ManageProducts));
+        });
 
-            services.AddAuthorization(op =>
-            {
-                //op.AddPolicy("CanManageProducts",policy=>policy.RequireClaim("permission",Permissions.ManageProducts));
-
-                //op.AddPolicy("CanViewReports", policy => policy.RequireClaim("permission", Permissions.ViewReports));
-            });
-            return services;
-        }
+        return services;
     }
 }
