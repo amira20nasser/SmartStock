@@ -7,7 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Infrastructure\Repos\" />
     <Folder Include="Persistence\Data\Configuration\" />
   </ItemGroup>
 

@@ -29,7 +29,8 @@ public sealed class AuthController : ControllerBase
         if (!ModelState.IsValid)
             return ValidationProblem(ModelState);
 
-        var result = await _authService.RegisterAsync(request, cancellationToken);
+        var ipAddress = HttpContext.GetClientIpAddress();
+        var result = await _authService.RegisterAsync(request, ipAddress);
         return result.ToActionResult();
     }
 
@@ -43,7 +44,36 @@ public sealed class AuthController : ControllerBase
         if (!ModelState.IsValid)
             return ValidationProblem(ModelState);
 
-        var result = await _authService.LoginAsync(request, cancellationToken);
+        var ipAddress = HttpContext.GetClientIpAddress();
+        var result = await _authService.LoginAsync(request, ipAddress);
+        return result.ToActionResult();
+    }
+
+    [HttpPost("refresh")]
+    [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiErrorResponse), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Refresh(
+        [FromBody] RefreshTokenRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+            return ValidationProblem(ModelState);
+
+        var ipAddress = HttpContext.GetClientIpAddress();
+        var result = await _authService.RefreshTokenAsync(request, ipAddress);
+        return result.ToActionResult();
+    }
+
+    [HttpPost("revoke")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ApiErrorResponse), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Revoke([FromBody] RevokeTokenRequest request)
+    {
+        if (!ModelState.IsValid)
+            return ValidationProblem(ModelState);
+
+        var ipAddress = HttpContext.GetClientIpAddress();
+        var result = await _authService.RevokeTokenAsync(request, ipAddress);
         return result.ToActionResult();
     }
 
@@ -60,7 +90,7 @@ public sealed class AuthController : ControllerBase
         if (!ModelState.IsValid)
             return ValidationProblem(ModelState);
 
-        var result = await _authService.AssignRoleAsync(request, cancellationToken);
+        var result = await _authService.AssignRoleAsync(request);
         return result.ToActionResult();
     }
 }

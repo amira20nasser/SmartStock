@@ -5,5 +5,5 @@ namespace SmartStock.Application.Abstractions;
 
 public interface IJwtTokenService
 {
-    Task<TokenResult> GenerateTokenAsync(ApplicationUser user, CancellationToken cancellationToken = default);
+    Task<TokenResult> GenerateTokenAsync(ApplicationUser user);
 }

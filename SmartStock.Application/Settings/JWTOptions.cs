@@ -10,5 +10,12 @@ public sealed class JWTOptions
 
     public string Audience { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Legacy setting. Used when <see cref="AccessTokenDurationInMinutes"/> is not configured.
+    /// </summary>
     public int DurationInDays { get; set; }
+
+    public int AccessTokenDurationInMinutes { get; set; } = 2;
+
+    public int RefreshTokenDurationInDays { get; set; } = 7;
 }

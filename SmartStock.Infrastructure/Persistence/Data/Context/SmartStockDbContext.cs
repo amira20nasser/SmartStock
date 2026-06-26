@@ -1,17 +1,20 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using SmartStock.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
-namespace SmartStock.Infrastructure.Persistence.Data.Context
+namespace SmartStock.Infrastructure.Persistence.Data.Context;
+
+public class SmartStockDbContext : IdentityDbContext<ApplicationUser>
 {
-    public class SmartStockDbContext : IdentityDbContext<ApplicationUser>
+    public SmartStockDbContext(DbContextOptions<SmartStockDbContext> options) : base(options)
     {
-        public SmartStockDbContext(DbContextOptions<SmartStockDbContext> options) : base(options)
-        {
-        }
+    }
 
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+        builder.ApplyConfigurationsFromAssembly(typeof(SmartStockDbContext).Assembly);
     }
 }

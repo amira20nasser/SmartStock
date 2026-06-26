@@ -18,21 +18,19 @@ internal sealed class IdentityService : IIdentityService
         _roleManager = roleManager;
     }
 
-    public Task<ApplicationUser?> FindByEmailAsync(string email, CancellationToken cancellationToken = default) =>
+    public Task<ApplicationUser?> FindByEmailAsync(string email) =>
         _userManager.FindByEmailAsync(email);
 
-    public Task<ApplicationUser?> FindByIdAsync(string id, CancellationToken cancellationToken = default) =>
+    public Task<ApplicationUser?> FindByIdAsync(string id) =>
         _userManager.FindByIdAsync(id);
 
     public Task<bool> CheckPasswordAsync(
         ApplicationUser user,
-        string password,
-        CancellationToken cancellationToken = default) =>
+        string password) =>
         _userManager.CheckPasswordAsync(user, password);
 
     public async Task<IReadOnlyList<string>> GetRolesAsync(
-        ApplicationUser user,
-        CancellationToken cancellationToken = default)
+        ApplicationUser user)
     {
         var roles = await _userManager.GetRolesAsync(user);
         return roles.ToList();
@@ -40,8 +38,7 @@ internal sealed class IdentityService : IIdentityService
 
     public async Task<IdentityOperationResult> CreateUserAsync(
         ApplicationUser user,
-        string password,
-        CancellationToken cancellationToken = default)
+        string password)
     {
         var result = await _userManager.CreateAsync(user, password);
         return MapResult(result);
@@ -49,20 +46,18 @@ internal sealed class IdentityService : IIdentityService
 
     public async Task<IdentityOperationResult> AddToRoleAsync(
         ApplicationUser user,
-        string role,
-        CancellationToken cancellationToken = default)
+        string role)
     {
         var result = await _userManager.AddToRoleAsync(user, role);
         return MapResult(result);
     }
 
-    public Task<bool> RoleExistsAsync(string roleName, CancellationToken cancellationToken = default) =>
+    public Task<bool> RoleExistsAsync(string roleName) =>
         _roleManager.RoleExistsAsync(roleName);
 
     public Task<bool> IsInRoleAsync(
         ApplicationUser user,
-        string roleName,
-        CancellationToken cancellationToken = default) =>
+        string roleName) =>
         _userManager.IsInRoleAsync(user, roleName);
 
     private static IdentityOperationResult MapResult(IdentityResult result) =>

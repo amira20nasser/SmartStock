@@ -25,8 +25,7 @@ internal sealed class JwtTokenService : IJwtTokenService
     }
 
     public async Task<TokenResult> GenerateTokenAsync(
-        ApplicationUser user,
-        CancellationToken cancellationToken = default)
+        ApplicationUser user)
     {
         var roles = await _userManager.GetRolesAsync(user);
 
@@ -43,18 +42,19 @@ internal sealed class JwtTokenService : IJwtTokenService
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtOptions.Key));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+        var lifetime = JwtTokenLifetime.GetAccessTokenLifetime(_jwtOptions);
 
         var token = new JwtSecurityToken(
             issuer: _jwtOptions.Issuer,
             audience: _jwtOptions.Audience,
             claims: claims,
-            expires: DateTime.UtcNow.AddDays(_jwtOptions.DurationInDays),
+            expires: DateTime.UtcNow.Add(lifetime),
             signingCredentials: credentials);
 
         return new TokenResult
         {
             Token = new JwtSecurityTokenHandler().WriteToken(token),
-            ExpiresAt = token.ValidTo
+            ExpiresAt = token.ValidTo.ToLocalTime()
         };
     }
 }

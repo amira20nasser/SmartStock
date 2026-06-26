@@ -7,15 +7,18 @@ internal static class AuthMapper
 {
     public static AuthResponse ToAuthResponse(
         ApplicationUser user,
-        TokenResult token,
+        TokenResult accessToken,
+        RefreshTokenResult refreshToken,
         IReadOnlyList<string> roles) =>
         new()
         {
             Username = user.UserName ?? string.Empty,
             Email = user.Email ?? string.Empty,
             Roles = roles,
-            Token = token.Token,
-            ExpiresAt = token.ExpiresAt
+            Token = accessToken.Token,
+            ExpiresAt = accessToken.ExpiresAt,
+            RefreshToken = refreshToken.Token,
+            RefreshTokenExpiresAt = refreshToken.ExpiresAt
         };
 
     public static AssignRoleResponse ToAssignRoleResponse(

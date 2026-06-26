@@ -30,6 +30,7 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddScoped<IJwtTokenService, JwtTokenService>();
+        services.AddScoped<IRefreshTokenService, RefreshTokenService>();
 
         AddJwtAuthentication(services, configuration);
 
@@ -59,7 +60,8 @@ public static class ServiceCollectionExtensions
                 ValidateAudience = true,
                 ValidAudience = jwtOptions.Audience,
                 ValidateLifetime = true,
-                ValidateIssuerSigningKey = true
+                ValidateIssuerSigningKey = true,
+                ClockSkew = TimeSpan.Zero
             };
         });
     }

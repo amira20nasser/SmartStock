@@ -11,18 +11,21 @@ public sealed class AuthService : IAuthService
 {
     private readonly IIdentityService _identityService;
     private readonly IJwtTokenService _jwtTokenService;
+    private readonly IRefreshTokenService _refreshTokenService;
 
-    public AuthService(IIdentityService identityService, IJwtTokenService jwtTokenService)
+    public AuthService(
+        IIdentityService identityService,
+        IJwtTokenService jwtTokenService,
+        IRefreshTokenService refreshTokenService)
     {
         _identityService = identityService;
         _jwtTokenService = jwtTokenService;
+        _refreshTokenService = refreshTokenService;
     }
 
-    public async Task<Result<AuthResponse>> RegisterAsync(
-        RegisterRequest request,
-        CancellationToken cancellationToken = default)
+    public async Task<Result<AuthResponse>> RegisterAsync(RegisterRequest request,string? ipAddress = null)
     {
-        var existingUser = await _identityService.FindByEmailAsync(request.Email, cancellationToken);
+        var existingUser = await _identityService.FindByEmailAsync(request.Email);
         if (existingUser is not null)
             return Result<AuthResponse>.Failure(Error.Conflict("Email is already registered."));
 
@@ -34,56 +37,78 @@ public sealed class AuthService : IAuthService
             LastName = request.LastName
         };
 
-        var createResult = await _identityService.CreateUserAsync(user, request.Password, cancellationToken);
+        var createResult = await _identityService.CreateUserAsync(user, request.Password);
         if (!createResult.Succeeded)
         {
             return Result<AuthResponse>.Failure(
                 Error.Validation(string.Join(", ", createResult.Errors)));
         }
 
-        var assignRoleResult = await _identityService.AddToRoleAsync(user, Roles.User, cancellationToken);
+        var assignRoleResult = await _identityService.AddToRoleAsync(user, Roles.User);
         if (!assignRoleResult.Succeeded)
         {
             return Result<AuthResponse>.Failure(
                 Error.Failure(string.Join(", ", assignRoleResult.Errors)));
         }
 
-        var roles = await _identityService.GetRolesAsync(user, cancellationToken);
-        var token = await _jwtTokenService.GenerateTokenAsync(user, cancellationToken);
-
-        return Result<AuthResponse>.Success(AuthMapper.ToAuthResponse(user, token, roles));
+        return await BuildAuthResponseAsync(user, ipAddress);
     }
 
-    public async Task<Result<AuthResponse>> LoginAsync(
-        LoginRequest request,
-        CancellationToken cancellationToken = default)
+    public async Task<Result<AuthResponse>> LoginAsync(LoginRequest request,string? ipAddress = null)
     {
-        var user = await _identityService.FindByEmailAsync(request.Email, cancellationToken);
+        var user = await _identityService.FindByEmailAsync(request.Email);
 
-        if (user is null || !await _identityService.CheckPasswordAsync(user, request.Password, cancellationToken))
+        if (user is null || !await _identityService.CheckPasswordAsync(user, request.Password))
             return Result<AuthResponse>.Failure(Error.Unauthorized("Invalid email or password."));
 
-        var roles = await _identityService.GetRolesAsync(user, cancellationToken);
-        var token = await _jwtTokenService.GenerateTokenAsync(user, cancellationToken);
+        return await BuildAuthResponseAsync(user, ipAddress);
+    }
 
-        return Result<AuthResponse>.Success(AuthMapper.ToAuthResponse(user, token, roles));
+    public async Task<Result<AuthResponse>> RefreshTokenAsync(
+        RefreshTokenRequest request,
+        string? ipAddress = null)
+    {
+        var rotationResult = await _refreshTokenService.RotateAsync(
+            request.RefreshToken,
+            ipAddress);
+
+        if (rotationResult.IsFailure)
+            return Result<AuthResponse>.Failure(rotationResult.Error!);
+
+        var user = await _identityService.FindByIdAsync(rotationResult.Value!.UserId);
+        if (user is null)
+            return Result<AuthResponse>.Failure(Error.Unauthorized("Invalid refresh token."));
+
+        var roles = await _identityService.GetRolesAsync(user);
+        var accessToken = await _jwtTokenService.GenerateTokenAsync(user);
+
+        return Result<AuthResponse>.Success(
+            AuthMapper.ToAuthResponse(user, accessToken, rotationResult.Value.NewRefreshToken, roles));
+    }
+
+    public async Task<Result> RevokeTokenAsync(
+        RevokeTokenRequest request,
+        string? ipAddress = null)
+    {
+        return await _refreshTokenService.RevokeAsync(
+            request.RefreshToken,
+            ipAddress);
     }
 
     public async Task<Result<AssignRoleResponse>> AssignRoleAsync(
-        AssignRoleRequest request,
-        CancellationToken cancellationToken = default)
+        AssignRoleRequest request)
     {
-        var user = await _identityService.FindByIdAsync(request.UserId, cancellationToken);
+        var user = await _identityService.FindByIdAsync(request.UserId);
         if (user is null)
             return Result<AssignRoleResponse>.Failure(Error.NotFound("User was not found."));
 
-        if (!await _identityService.RoleExistsAsync(request.RoleName, cancellationToken))
+        if (!await _identityService.RoleExistsAsync(request.RoleName))
             return Result<AssignRoleResponse>.Failure(Error.NotFound("Role was not found."));
 
-        if (await _identityService.IsInRoleAsync(user, request.RoleName, cancellationToken))
+        if (await _identityService.IsInRoleAsync(user, request.RoleName))
             return Result<AssignRoleResponse>.Failure(Error.Conflict($"User is already assigned to role '{request.RoleName}'."));
 
-        var assignResult = await _identityService.AddToRoleAsync(user, request.RoleName, cancellationToken);
+        var assignResult = await _identityService.AddToRoleAsync(user, request.RoleName);
         if (!assignResult.Succeeded)
         {
             return Result<AssignRoleResponse>.Failure(
@@ -92,5 +117,18 @@ public sealed class AuthService : IAuthService
 
         return Result<AssignRoleResponse>.Success(
             AuthMapper.ToAssignRoleResponse(user, request.RoleName));
+    }
+
+    private async Task<Result<AuthResponse>> BuildAuthResponseAsync(
+        ApplicationUser user,
+        string? ipAddress)
+    {
+        var roles = await _identityService.GetRolesAsync(user);
+        var accessToken = await _jwtTokenService.GenerateTokenAsync(user);
+        await _refreshTokenService.RevokeAllUserTokensAsync(user.Id, ipAddress);
+        var refreshToken = await _refreshTokenService.CreateAsync(user.Id, ipAddress);
+
+        return Result<AuthResponse>.Success(
+            AuthMapper.ToAuthResponse(user, accessToken, refreshToken, roles));
     }
 }
