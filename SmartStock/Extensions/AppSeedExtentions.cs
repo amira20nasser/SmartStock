@@ -3,7 +3,7 @@ using SmartStock.Domain.Entities;
 using SmartStock.Infrastructure.Persistence.Data.Context;
 using SmartStock.Infrastructure.Persistence.Seed;
 
-namespace SmartStock.Extentions
+namespace SmartStock.Extensions
 {
     public static class AppSeedExtensions
     {

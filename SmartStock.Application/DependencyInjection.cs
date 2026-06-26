@@ -1,8 +1,6 @@
-﻿using FluentValidation;
-using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using Microsoft.Extensions.DependencyInjection;
+using SmartStock.Application.Interfaces;
+using SmartStock.Application.Services;
 
 namespace SmartStock.Application;
 
@@ -12,6 +10,7 @@ public static class DependencyInjection
         this IServiceCollection services)
     {
         ///only Application services are registered here.
+        services.AddScoped<IAuthService, AuthService>();
 
         return services;
     }

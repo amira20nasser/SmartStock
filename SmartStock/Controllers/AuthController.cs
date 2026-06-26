@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using SmartStock.Application.Abstractions;
 using SmartStock.Application.Contracts.Auth;
+using SmartStock.Application.Interfaces;
 using SmartStock.Domain.Constants;
 using SmartStock.Extentions;
 

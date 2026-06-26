@@ -4,25 +4,19 @@ using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using SmartStock.Application.Abstractions;
 using SmartStock.Application.Contracts.Auth;
-using SmartStock.Application.Settings;
+using SmartStock.Application.Interfaces;
+using SmartStock.Domain.Configurations;
 using SmartStock.Domain.Entities;
 
 namespace SmartStock.Infrastructure.Security;
 
-internal sealed class JwtTokenService : IJwtTokenService
+internal sealed class JwtTokenService(
+    IOptions<JwtOptions> jwtOptions,
+    UserManager<ApplicationUser> userManager) : IJwtTokenService
 {
-    private readonly JWTOptions _jwtOptions;
-    private readonly UserManager<ApplicationUser> _userManager;
-
-    public JwtTokenService(
-        IOptions<JWTOptions> jwtOptions,
-        UserManager<ApplicationUser> userManager)
-    {
-        _jwtOptions = jwtOptions.Value;
-        _userManager = userManager;
-    }
+    private readonly JwtOptions _jwtOptions = jwtOptions.Value;
+    private readonly UserManager<ApplicationUser> _userManager = userManager;
 
     public async Task<TokenResult> GenerateTokenAsync(
         ApplicationUser user,
@@ -41,14 +35,14 @@ internal sealed class JwtTokenService : IJwtTokenService
         foreach (var role in roles)
             claims.Add(new Claim(ClaimTypes.Role, role));
 
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtOptions.Key));
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtOptions.SecretKey));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
         var token = new JwtSecurityToken(
             issuer: _jwtOptions.Issuer,
             audience: _jwtOptions.Audience,
             claims: claims,
-            expires: DateTime.UtcNow.AddDays(_jwtOptions.DurationInDays),
+            expires: DateTime.UtcNow.AddMinutes(_jwtOptions.ExpiryInMinutes),
             signingCredentials: credentials);
 
         return new TokenResult

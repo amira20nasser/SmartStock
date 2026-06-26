@@ -1,31 +1,56 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using SmartStock.Application.Interfaces;
+using SmartStock.Domain.Configurations;
+using SmartStock.Domain.Entities;
+using SmartStock.Infrastructure.Identity;
+using SmartStock.Infrastructure.Persistence.Data.Context;
+using SmartStock.Infrastructure.Security;
 
+namespace SmartStock.Infrastructure;
 
-namespace SmartStock.Infrastructure
-{ 
-
-    public static class DependencyInjection
+public static class ServiceCollectionExtensions
+{
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration)
     {
-        public static IServiceCollection AddInfrastructure(
-            this IServiceCollection services,
-            IConfiguration configuration)
+        services.Configure<DatabaseOptions>(
+         configuration.GetSection(DatabaseOptions.SectionName));
+
+        var databaseOptions = configuration
+            .GetSection(DatabaseOptions.SectionName)
+            .Get<DatabaseOptions>()
+            ?? throw new InvalidOperationException("Database configuration is missing.");
+
+        services.AddDbContext<SmartStockDbContext>(options =>
         {
-            // only Infrastructure services belong here.
-            //services.AddDbContext<AppDbContext>(options =>
-            //{
-            //    options.UseSqlServer(
-            //        configuration.GetConnectionString("DefaultConnection"));
-            //});
+            options.UseSqlServer(
+                databaseOptions.ConnectionString,
+                sqlOptions =>
+                {
+                    sqlOptions.CommandTimeout(databaseOptions.CommandTimeoutSeconds);
+                });
 
-            //services.AddScoped<IProductRepository, ProductRepository>();
+            if (databaseOptions.EnableSensitiveDataLogging)
+                options.EnableSensitiveDataLogging();
 
-            //services.AddScoped<IUnitOfWork, UnitOfWork>();
+            if (databaseOptions.EnableDetailedErrors)
+                options.EnableDetailedErrors();
+        });
 
-            //services.AddScoped<IJwtProvider, JwtProvider>();
 
-            //services.AddScoped<IEmailService, EmailService>();
-            return services;
-        }
+        services
+            .AddIdentity<ApplicationUser, IdentityRole>()
+            .AddEntityFrameworkStores<SmartStockDbContext>()
+            .AddDefaultTokenProviders();
+
+        services.AddScoped<IIdentityService, IdentityService>();
+        services.AddScoped<IJwtTokenService, JwtTokenService>();
+        return services;
     }
+
 }

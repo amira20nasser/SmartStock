@@ -1,6 +1,6 @@
-using SmartStock.Application.Abstractions;
 using SmartStock.Application.Common;
 using SmartStock.Application.Contracts.Auth;
+using SmartStock.Application.Interfaces;
 using SmartStock.Application.Mapping;
 using SmartStock.Domain.Constants;
 using SmartStock.Domain.Entities;

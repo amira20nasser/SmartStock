@@ -7,9 +7,14 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="DatabaseContract\**" />
+    <EmbeddedResource Remove="DatabaseContract\**" />
+    <None Remove="DatabaseContract\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Folder Include="Common\" />
     <Folder Include="Enums\" />
-    <Folder Include="DatabaseContract\" />
   </ItemGroup>
 
   <ItemGroup>

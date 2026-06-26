@@ -1,7 +1,7 @@
 using SmartStock.Application.Contracts.Auth;
 using SmartStock.Domain.Entities;
 
-namespace SmartStock.Application.Abstractions;
+namespace SmartStock.Application.Interfaces;
 
 public interface IJwtTokenService
 {

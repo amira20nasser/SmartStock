@@ -1,7 +1,7 @@
 using SmartStock.Application.Common;
 using SmartStock.Application.Contracts.Auth;
 
-namespace SmartStock.Application.Abstractions;
+namespace SmartStock.Application.Interfaces;
 
 public interface IAuthService
 {

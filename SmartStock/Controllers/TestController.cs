@@ -1,19 +1,16 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
-using SmartStock.Application.Settings;
+using SmartStock.Configurations;
 
 namespace SmartStock.Controllers
 {
     [ApiController]
     [Route("[controller]")]
-    public class TestController : ControllerBase
+    public class TestController(IOptions<JwtOptions> options) : ControllerBase
     {
-        private readonly JWTOptions _jwt;
-        public TestController(IOptions<JWTOptions> options)
-        {
-            _jwt = options.Value;
-        }
+        private readonly JwtOptions _jwt = options.Value;
+
         [HttpGet("getJwt")]
         public IActionResult GetJWTOptions()
         {

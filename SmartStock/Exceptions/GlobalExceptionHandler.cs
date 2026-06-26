@@ -11,10 +11,11 @@ namespace SmartStock.Exceptions
         ILogger<GlobalExceptionHandler> logger, IProblemDetailsService problemDetailsService)
         : IExceptionHandler
     {
-        private readonly IProblemDetailsService _problemDetailsService = problemDetailsService; 
+        private readonly IProblemDetailsService _problemDetailsService = problemDetailsService;
+        private readonly ILogger _logger = logger;
         public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
         {
-            logger.LogError(exception, exception.Message);
+            _logger.LogError(exception,"An error occurred: {Message}", exception.Message);
 
             var problemDetails = new ProblemDetails
             {
@@ -67,7 +68,7 @@ namespace SmartStock.Exceptions
             httpContext.Response.StatusCode = problemDetails.Status.Value;
             //await httpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken);
             // .Net 10 
-            await problemDetailsService.WriteAsync(new ProblemDetailsContext
+            await _problemDetailsService.WriteAsync(new ProblemDetailsContext
             {
                 HttpContext = httpContext,
                 ProblemDetails = problemDetails

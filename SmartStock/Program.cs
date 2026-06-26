@@ -1,23 +1,12 @@
-using SmartStock.Extentions;
+using SmartStock.Extensions;
+using SmartStock.Application;
+using SmartStock.Infrastructure;
 
-namespace SmartStock;
-
-public class Program
+namespace SmartStock
 {
-    public static async Task Main(string[] args)
+    public class Program
     {
-        var builder = WebApplication.CreateBuilder(args);
-
-        builder.Services.AddApplication();
-        builder.Services.AddInfrastructure(builder.Configuration);
-        builder.Services.AddSwaggerDocumentation();
-        builder.Services.AddOpenApi();
-
-        var app = builder.Build();
-
-        await app.SeedDatabaseAsync();
-
-        if (app.Environment.IsDevelopment())
+        public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -61,12 +50,5 @@ public class Program
 
             app.Run();
         }
-
-        app.UseHttpsRedirection();
-        app.UseAuthentication();
-        app.UseAuthorization();
-        app.MapControllers();
-
-        await app.RunAsync();
     }
 }
