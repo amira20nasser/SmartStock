@@ -1,11 +1,22 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿
 
 namespace SmartStock.Application.Exceptions
 {
-    public sealed class ValidationException(string message)
-       : Exception(message);
+    public sealed class ValidationException : Exception
+    {
+        public IReadOnlyList<string> Errors { get; }
+
+        public ValidationException(IEnumerable<string> errors)
+            : base("One or more validation errors occurred.")
+        {
+            Errors = errors.ToList().AsReadOnly();
+        }
+
+        public ValidationException(string error)
+            : this([error])
+        {
+        }
+    }
 
     public sealed class NotFoundException(string message)
     : Exception(message);

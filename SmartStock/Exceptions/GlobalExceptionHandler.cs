@@ -1,17 +1,17 @@
-﻿using Microsoft.AspNetCore.Diagnostics;
+﻿
+
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using SmartStock.Application.Exceptions;
 using SmartStock.Domain.Exceptions;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace SmartStock.Exceptions
 {
     public sealed class GlobalExceptionHandler(
-        ILogger<GlobalExceptionHandler> logger)
+        ILogger<GlobalExceptionHandler> logger, IProblemDetailsService problemDetailsService)
         : IExceptionHandler
     {
+        private readonly IProblemDetailsService _problemDetailsService = problemDetailsService; 
         public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
         {
             logger.LogError(exception, exception.Message);
@@ -27,6 +27,7 @@ namespace SmartStock.Exceptions
                     problemDetails.Title = "Validation Error";
                     problemDetails.Status = StatusCodes.Status400BadRequest;
                     problemDetails.Detail = ex.Message;
+                    problemDetails.Extensions["errors"] = ex.Errors;
                     break;
 
                 case NotFoundException ex:
@@ -62,9 +63,15 @@ namespace SmartStock.Exceptions
                     break;
             }
 
+            problemDetails.Extensions["traceId"] = httpContext.TraceIdentifier;
             httpContext.Response.StatusCode = problemDetails.Status.Value;
-            await httpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken);
-
+            //await httpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken);
+            // .Net 10 
+            await problemDetailsService.WriteAsync(new ProblemDetailsContext
+            {
+                HttpContext = httpContext,
+                ProblemDetails = problemDetails
+            });
             return true;
         }
     }
