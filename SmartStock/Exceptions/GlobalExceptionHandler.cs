@@ -1,0 +1,71 @@
+﻿using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
+using SmartStock.Application.Exceptions;
+using SmartStock.Domain.Exceptions;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace SmartStock.Exceptions
+{
+    public sealed class GlobalExceptionHandler(
+        ILogger<GlobalExceptionHandler> logger)
+        : IExceptionHandler
+    {
+        public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
+        {
+            logger.LogError(exception, exception.Message);
+
+            var problemDetails = new ProblemDetails
+            {
+                Instance = httpContext.Request.Path
+            };
+
+            switch (exception)
+            {
+                case ValidationException ex:
+                    problemDetails.Title = "Validation Error";
+                    problemDetails.Status = StatusCodes.Status400BadRequest;
+                    problemDetails.Detail = ex.Message;
+                    break;
+
+                case NotFoundException ex:
+                    problemDetails.Title = "Resource Not Found";
+                    problemDetails.Status = StatusCodes.Status404NotFound;
+                    problemDetails.Detail = ex.Message;
+                    break;
+
+                case UnauthorizedException ex:
+                    problemDetails.Title = "Unauthorized";
+                    problemDetails.Status = StatusCodes.Status401Unauthorized;
+                    problemDetails.Detail = ex.Message;
+                    break;
+
+                case ForbiddenException ex:
+                    problemDetails.Title = "Forbidden";
+                    problemDetails.Status = StatusCodes.Status403Forbidden;
+                    problemDetails.Detail = ex.Message;
+                    break;
+
+                case ConflictException ex:
+                    problemDetails.Title = "Conflict";
+                    problemDetails.Status = StatusCodes.Status409Conflict;
+                    problemDetails.Detail = ex.Message;
+                    break;
+
+          
+
+                default:
+                    problemDetails.Title = "Internal Server Error";
+                    problemDetails.Status = StatusCodes.Status500InternalServerError;
+                    problemDetails.Detail = "An unexpected error occurred.";
+                    break;
+            }
+
+            httpContext.Response.StatusCode = problemDetails.Status.Value;
+            await httpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken);
+
+            return true;
+        }
+    }
+}

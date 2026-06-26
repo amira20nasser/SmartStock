@@ -22,8 +22,17 @@ namespace SmartStock
             builder.Services.AddApplication();
             builder.Services.AddInfrastructure(builder.Configuration);
 
+            // Auth
             builder.Services.AddJwtAuthentication(builder.Configuration);
+
+            //Exceptions 
+            builder.Services.AddExceptionHandling();
+
+
             var app = builder.Build();
+
+            // Use Exceptions 
+            app.UseExceptionHandler();
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
