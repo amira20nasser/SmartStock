@@ -1,0 +1,42 @@
+﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using SmartStock.Configurations;
+using System.Text;
+namespace SmartStock.Extensions
+{
+    public static class AuthenticationExtensions
+    {
+        public static IServiceCollection AddJwtAuthentication(
+            this IServiceCollection services,
+            IConfiguration configuration)
+        {
+            var jwt = configuration
+                .GetSection(JwtOptions.SectionName)
+                .Get<JwtOptions>()!;
+
+            services.Configure<JwtOptions>(
+                configuration.GetSection(JwtOptions.SectionName));
+
+            services
+                .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                .AddJwtBearer(options =>
+                {
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuer = jwt.ValidateIssuer,
+                        ValidateAudience = jwt.ValidateAudience,
+                        ValidateLifetime = jwt.ValidateLifetime,
+                        ValidateIssuerSigningKey = jwt.ValidateIssuerSigningKey,
+
+                        ValidIssuer = jwt.Issuer,
+                        ValidAudience = jwt.Audience,
+
+                        IssuerSigningKey = new SymmetricSecurityKey(
+                            Encoding.UTF8.GetBytes(jwt.SecretKey))
+                    };
+                });
+
+            return services;
+        }
+    }
+}

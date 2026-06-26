@@ -7,9 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Entities\" />
-    <Folder Include="Enum\" />
+    <Folder Include="Enums\" />
     <Folder Include="DatabaseContract\" />
+    <Folder Include="Exceptions\" />
+    <Folder Include="Common\" />
   </ItemGroup>
 
 </Project>
