@@ -19,9 +19,38 @@ public class Program
 
         if (app.Environment.IsDevelopment())
         {
-            app.MapOpenApi();
-            app.UseSwagger();
-            app.UseSwaggerUI();
+            var builder = WebApplication.CreateBuilder(args);
+
+            // Add services to the container.
+            builder.Services.AddControllers();
+
+            // API Documentations
+            builder.Services.AddEndpointsApiExplorer(); // Required only for mimal APIs
+            builder.Services.AddSwaggerDocumentation(builder.Configuration);
+
+            // DI
+            builder.Services.AddApplication();
+            builder.Services.AddInfrastructure(builder.Configuration);
+
+            builder.Services.AddJwtAuthentication(builder.Configuration);
+            var app = builder.Build();
+
+            // Configure the HTTP request pipeline.
+            if (app.Environment.IsDevelopment())
+            {
+                // API Documentation + API UI
+                // Swagger + SwaggerUI
+                app.UseSwaggerDocumentation();
+            }
+
+            app.UseHttpsRedirection();
+
+            app.UseAuthorization();
+
+
+            app.MapControllers();
+
+            app.Run();
         }
 
         app.UseHttpsRedirection();

@@ -1,5 +1,6 @@
-@SmartStock_HostAddress = http://localhost:5279
+@SmartStock_HostAddress = https://localhost:7111
 
-
+GET {{SmartStock_HostAddress}}/api/Values
+Accept: application/json
 
 ###
