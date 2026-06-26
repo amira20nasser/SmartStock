@@ -27,7 +27,7 @@ namespace SmartStock
 
             //Exceptions 
             builder.Services.AddExceptionHandling();
-
+            builder.Services.AddProblemDetails();
 
             var app = builder.Build();
 
