@@ -1,6 +1,6 @@
-namespace SmartStock.Application.Contracts.Auth;
+namespace SmartStock.Application.DTOs.Auth;
 
-public sealed class TokenResult
+public sealed class AccessTokenResult
 {
     public string Token { get; set; } = string.Empty;
 

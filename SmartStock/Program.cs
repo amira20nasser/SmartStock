@@ -22,7 +22,7 @@ namespace SmartStock
             builder.Services.AddInfrastructure(builder.Configuration);
 
             // Auth
-            builder.Services.AddJwtAuthentication(builder.Configuration);
+            builder.Services.AddAuthenticationConfigurations(builder.Configuration);
 
             //Exceptions 
             builder.Services.AddExceptionHandling();

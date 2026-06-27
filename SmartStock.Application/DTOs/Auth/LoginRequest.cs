@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace SmartStock.Application.Contracts.Auth;
+namespace SmartStock.Application.DTOs.Auth;
 
 public sealed class LoginRequest
 {

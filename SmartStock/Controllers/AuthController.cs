@@ -1,66 +1,58 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using SmartStock.Application.Contracts.Auth;
-using SmartStock.Application.Interfaces;
+using SmartStock.Application.Abstractions.Services;
+using SmartStock.Application.DTOs.Auth;
 using SmartStock.Domain.Constants;
-using SmartStock.Extentions;
 
 namespace SmartStock.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public sealed class AuthController : ControllerBase
+public sealed class AuthController(IAuthService authService) : ControllerBase
 {
-    private readonly IAuthService _authService;
-
-    public AuthController(IAuthService authService)
-    {
-        _authService = authService;
-    }
+    private readonly IAuthService _authService = authService;
 
     [HttpPost("register")]
-    [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ApiErrorResponse), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(ApiErrorResponse), StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> Register(
-        [FromBody] RegisterRequest request,
-        CancellationToken cancellationToken)
+    [ProducesResponseType(typeof(ApiResponse<AuthResponse>), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ApiResponse<object>),StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Register([FromBody] RegisterRequest request)
     {
-        if (!ModelState.IsValid)
-            return ValidationProblem(ModelState);
+        var result = await _authService.RegisterAsync(request);
 
-        var result = await _authService.RegisterAsync(request, cancellationToken);
-        return result.ToActionResult();
+        return Created(
+            string.Empty,
+            ApiResponse<AuthResponse>.SuccessResponse(
+                result,
+                "User registered successfully."));
     }
 
     [HttpPost("login")]
-    [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ApiErrorResponse), StatusCodes.Status401Unauthorized)]
-    public async Task<IActionResult> Login(
-        [FromBody] LoginRequest request,
-        CancellationToken cancellationToken)
+    [ProducesResponseType(typeof(ApiResponse<AuthResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Login([FromBody] LoginRequest request)
     {
-        if (!ModelState.IsValid)
-            return ValidationProblem(ModelState);
+        var result = await _authService.LoginAsync(request);
 
-        var result = await _authService.LoginAsync(request, cancellationToken);
-        return result.ToActionResult();
+        return Ok(
+            ApiResponse<AuthResponse>.SuccessResponse(
+                result,
+                "Login successful."));
     }
 
     [Authorize(Roles = Roles.Admin)]
     [HttpPost("assign-role")]
-    [ProducesResponseType(typeof(AssignRoleResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ApiErrorResponse), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(ApiErrorResponse), StatusCodes.Status404NotFound)]
-    [ProducesResponseType(typeof(ApiErrorResponse), StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> AssignRole(
-        [FromBody] AssignRoleRequest request,
-        CancellationToken cancellationToken)
+    [ProducesResponseType(typeof(ApiResponse<AssignRoleResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> AssignRole([FromBody] AssignRoleRequest request)
     {
-        if (!ModelState.IsValid)
-            return ValidationProblem(ModelState);
+        var result = await _authService.AssignRoleAsync(request);
 
-        var result = await _authService.AssignRoleAsync(request, cancellationToken);
-        return result.ToActionResult();
+        return Ok(
+            ApiResponse<AssignRoleResponse>.SuccessResponse(
+                result,
+                "Role assigned successfully."));
     }
 }

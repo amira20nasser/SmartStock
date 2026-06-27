@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using SmartStock.Application.Interfaces;
+using SmartStock.Application.Abstractions.Services;
+using SmartStock.Application.Mapping;
 using SmartStock.Application.Services;
 
 namespace SmartStock.Application;
@@ -11,6 +12,7 @@ public static class DependencyInjection
     {
         ///only Application services are registered here.
         services.AddScoped<IAuthService, AuthService>();
+        services.AddAutoMapper(cfg => { }, typeof(AuthProfile));
 
         return services;
     }

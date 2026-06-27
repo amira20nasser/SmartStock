@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace SmartStock.Domain.Entities
+namespace SmartStock.Application.Abstractions.Identity
 {
-    internal class Class1
+    internal class ICurrentUser
     {
     }
 }

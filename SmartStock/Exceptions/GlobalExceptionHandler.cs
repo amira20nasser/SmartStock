@@ -67,12 +67,36 @@ namespace SmartStock.Exceptions
             problemDetails.Extensions["traceId"] = httpContext.TraceIdentifier;
             httpContext.Response.StatusCode = problemDetails.Status.Value;
             //await httpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken);
-            // .Net 10 
-            await _problemDetailsService.WriteAsync(new ProblemDetailsContext
+            problemDetails.Extensions["traceId"] = httpContext.TraceIdentifier;
+
+            httpContext.Response.StatusCode = problemDetails.Status!.Value;
+            httpContext.Response.ContentType = "application/json";
+
+            // Build the ApiResponse from ProblemDetails
+            var response = ApiResponse<object>.FailureResponse(
+                message: problemDetails.Title!,
+                traceId: httpContext.TraceIdentifier);
+
+            if (problemDetails.Extensions.TryGetValue("errors", out var errors))
             {
-                HttpContext = httpContext,
-                ProblemDetails = problemDetails
-            });
+                response.Errors = (errors as IEnumerable<string>)?.ToList() ?? [];
+            }
+
+            await httpContext.Response.WriteAsJsonAsync(
+                response,
+                cancellationToken);
+
+            /*
+             * If you prefer to return RFC 9457 ProblemDetails instead of ApiResponse,
+             * comment the WriteAsJsonAsync above and uncomment the code below.
+             *
+             * await _problemDetailsService.WriteAsync(new ProblemDetailsContext
+             * {
+             *     HttpContext = httpContext,
+             *     ProblemDetails = problemDetails
+             * });
+             */
+
             return true;
         }
     }

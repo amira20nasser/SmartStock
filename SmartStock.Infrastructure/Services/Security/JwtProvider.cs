@@ -4,23 +4,21 @@ using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using SmartStock.Application.Contracts.Auth;
-using SmartStock.Application.Interfaces;
+using SmartStock.Application.DTOs.Auth;
+using SmartStock.Application.Abstractions.Identity;
 using SmartStock.Domain.Configurations;
 using SmartStock.Domain.Entities;
 
-namespace SmartStock.Infrastructure.Security;
+namespace SmartStock.Infrastructure.Services.Security;
 
-internal sealed class JwtTokenService(
+internal sealed class JwtProvider(
     IOptions<JwtOptions> jwtOptions,
-    UserManager<ApplicationUser> userManager) : IJwtTokenService
+    UserManager<ApplicationUser> userManager) : IJwtProvider
 {
     private readonly JwtOptions _jwtOptions = jwtOptions.Value;
     private readonly UserManager<ApplicationUser> _userManager = userManager;
 
-    public async Task<TokenResult> GenerateTokenAsync(
-        ApplicationUser user,
-        CancellationToken cancellationToken = default)
+    public async Task<AccessTokenResult> GenerateTokenAsync(ApplicationUser user)
     {
         var roles = await _userManager.GetRolesAsync(user);
 
@@ -45,7 +43,7 @@ internal sealed class JwtTokenService(
             expires: DateTime.UtcNow.AddMinutes(_jwtOptions.ExpiryInMinutes),
             signingCredentials: credentials);
 
-        return new TokenResult
+        return new AccessTokenResult
         {
             Token = new JwtSecurityTokenHandler().WriteToken(token),
             ExpiresAt = token.ValidTo

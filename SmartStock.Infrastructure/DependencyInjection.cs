@@ -3,12 +3,12 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using SmartStock.Application.Interfaces;
+using SmartStock.Application.Abstractions.Identity;
 using SmartStock.Domain.Configurations;
 using SmartStock.Domain.Entities;
-using SmartStock.Infrastructure.Identity;
 using SmartStock.Infrastructure.Persistence.Data.Context;
-using SmartStock.Infrastructure.Security;
+using SmartStock.Infrastructure.Services.Identity;
+using SmartStock.Infrastructure.Services.Security;
 
 namespace SmartStock.Infrastructure;
 
@@ -49,7 +49,7 @@ public static class ServiceCollectionExtensions
             .AddDefaultTokenProviders();
 
         services.AddScoped<IIdentityService, IdentityService>();
-        services.AddScoped<IJwtTokenService, JwtTokenService>();
+        services.AddScoped<IJwtProvider, JwtProvider>();
         return services;
     }
 
