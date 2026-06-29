@@ -1,6 +1,6 @@
 using SmartStock.Application.DTOs.Auth;
 
-namespace SmartStock.Application.Abstractions.Services;
+namespace SmartStock.Application.Abstractions.Services.Auth;
 
 public interface IAuthService
 {

@@ -1,18 +1,18 @@
 using AutoMapper;
 using SmartStock.Application.Abstractions.Identity;
-using SmartStock.Application.Abstractions.Services;
+using SmartStock.Application.Abstractions.Services.Auth;
 using SmartStock.Application.DTOs.Auth;
 using SmartStock.Application.Exceptions;
 using SmartStock.Domain.Constants;
 using SmartStock.Domain.Entities;
 using SmartStock.Domain.Exceptions;
 
-namespace SmartStock.Application.Services;
+namespace SmartStock.Application.Services.Auth;
 
-public sealed class AuthService(IIdentityService identityService, IJwtProvider jwtTokenService, IMapper mapper) : IAuthService
+public sealed class AuthService(IIdentityService identityService, IAccessTokenProvider jwtTokenService, IMapper mapper) : IAuthService
 {
     private readonly IIdentityService _identityService = identityService;
-    private readonly IJwtProvider _jwtTokenService = jwtTokenService;
+    private readonly IAccessTokenProvider _jwtTokenService = jwtTokenService;
     private readonly IMapper _mapper = mapper;
 
     public async Task<AuthResponse> RegisterAsync(RegisterRequest request)
@@ -42,7 +42,7 @@ public sealed class AuthService(IIdentityService identityService, IJwtProvider j
         }
 
         var roles = await _identityService.GetRolesAsync(user);
-        var token = await _jwtTokenService.GenerateTokenAsync(user);
+        var token = await _jwtTokenService.GenerateAccessTokenAsync(user);
 
         var response = _mapper.Map<AuthResponse>(user);
         response.Token = token.Token;
@@ -59,7 +59,7 @@ public sealed class AuthService(IIdentityService identityService, IJwtProvider j
             throw new UnauthorizedException("Invalid email or password.");
 
         var roles = await _identityService.GetRolesAsync(user);
-        var token = await _jwtTokenService.GenerateTokenAsync(user);
+        var token = await _jwtTokenService.GenerateAccessTokenAsync(user);
 
         var response = _mapper.Map<AuthResponse>(user);
         response.Token = token.Token;

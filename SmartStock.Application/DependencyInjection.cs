@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using SmartStock.Application.Abstractions.Services;
+using SmartStock.Application.Abstractions.Services.Auth;
 using SmartStock.Application.Mapping;
-using SmartStock.Application.Services;
+using SmartStock.Application.Services.Auth;
 
 namespace SmartStock.Application;
 

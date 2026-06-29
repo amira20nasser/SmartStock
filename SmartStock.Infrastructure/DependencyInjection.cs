@@ -49,7 +49,7 @@ public static class ServiceCollectionExtensions
             .AddDefaultTokenProviders();
 
         services.AddScoped<IIdentityService, IdentityService>();
-        services.AddScoped<IJwtProvider, JwtProvider>();
+        services.AddScoped<IAccessTokenProvider, JwtProvider>();
         return services;
     }
 

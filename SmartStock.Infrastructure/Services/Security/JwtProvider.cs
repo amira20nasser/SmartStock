@@ -13,12 +13,12 @@ namespace SmartStock.Infrastructure.Services.Security;
 
 internal sealed class JwtProvider(
     IOptions<JwtOptions> jwtOptions,
-    UserManager<ApplicationUser> userManager) : IJwtProvider
+    UserManager<ApplicationUser> userManager) : IAccessTokenProvider
 {
     private readonly JwtOptions _jwtOptions = jwtOptions.Value;
     private readonly UserManager<ApplicationUser> _userManager = userManager;
 
-    public async Task<AccessTokenResult> GenerateTokenAsync(ApplicationUser user)
+    public async Task<AccessTokenResult> GenerateAccessTokenAsync(ApplicationUser user)
     {
         var roles = await _userManager.GetRolesAsync(user);
 

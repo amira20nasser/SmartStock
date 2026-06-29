@@ -3,7 +3,8 @@ using SmartStock.Domain.Entities;
 
 namespace SmartStock.Application.Abstractions.Identity;
 
-public interface IJwtProvider
+public interface IAccessTokenProvider
 {
-    Task<AccessTokenResult> GenerateTokenAsync(ApplicationUser user);
+    Task<AccessTokenResult> GenerateAccessTokenAsync(ApplicationUser user);
+    
 }

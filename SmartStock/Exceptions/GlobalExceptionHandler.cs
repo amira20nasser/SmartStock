@@ -73,9 +73,9 @@ namespace SmartStock.Exceptions
             httpContext.Response.ContentType = "application/json";
 
             // Build the ApiResponse from ProblemDetails
-            var response = ApiResponse<object>.FailureResponse(
-                message: problemDetails.Title!,
-                traceId: httpContext.TraceIdentifier);
+            var response = new ApiFailureResponse{
+            Message= problemDetails.Title!,
+                TraceId= httpContext.TraceIdentifier};
 
             if (problemDetails.Extensions.TryGetValue("errors", out var errors))
             {
