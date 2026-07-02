@@ -12,6 +12,7 @@ public static class DependencyInjection
     {
         ///only Application services are registered here.
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IRefreshTokenService, RefreshTokenService>();
         services.AddAutoMapper(cfg => { }, typeof(AuthProfile));
 
         return services;

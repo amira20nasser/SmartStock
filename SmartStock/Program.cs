@@ -1,6 +1,7 @@
 using SmartStock.Extensions;
 using SmartStock.Application;
 using SmartStock.Infrastructure;
+using SmartStock.Configurations;
 
 namespace SmartStock
 {
@@ -16,7 +17,7 @@ namespace SmartStock
             // API Documentations
             builder.Services.AddEndpointsApiExplorer(); // Required only for mimal APIs
             builder.Services.AddSwaggerDocumentation(builder.Configuration);
-
+            
             // DI
             builder.Services.AddApplication();
             builder.Services.AddInfrastructure(builder.Configuration);

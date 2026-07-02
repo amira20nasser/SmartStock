@@ -11,7 +11,7 @@ namespace SmartStock.Application.Abstractions.Services.Auth
 
         Task<RefreshTokenValidationResult> ValidateAsync(string refreshToken);
         Task RevokeAllUserTokensAsync(string userId);
-        Task RevokeTokenAsync(string refreshToken);
+        Task RevokeTokenAsync(string userId, string refreshToken);
 
     }
 }

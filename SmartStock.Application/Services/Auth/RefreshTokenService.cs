@@ -62,12 +62,14 @@ public class RefreshTokenService(IUnitOfWork unitOfWork) : IRefreshTokenService
 
         return new RefreshTokenValidationResult
         {
+
             UserId = token.UserId,
+            RefreshToken = refreshToken,
             ExpiresAt = token.ExpiresAtUtc
         };
     }
 
-    public async Task RevokeTokenAsync(string refreshToken)
+    public async Task RevokeTokenAsync(string userId, string refreshToken)
     {
         if (string.IsNullOrWhiteSpace(refreshToken))
             return;
@@ -75,10 +77,11 @@ public class RefreshTokenService(IUnitOfWork unitOfWork) : IRefreshTokenService
         var hash = ComputeHash(refreshToken);
 
         var token = await _repository.FirstOrDefaultAsync(
-            new RefreshTokenByHashSpecification(hash));
+            new RefreshTokenByHashAndUserIdSpecification(userId, hash));
 
         if (token is null || token.IsRevoked)
-            return;
+            throw new UnauthorizedException("You Couldn't Logout. You already Logged out");
+            //return;
 
         token.RevokedAtUtc = DateTime.UtcNow;
 

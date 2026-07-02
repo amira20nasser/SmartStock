@@ -74,7 +74,7 @@ namespace SmartStock.Exceptions
 
             // Build the ApiResponse from ProblemDetails
             var response = new ApiFailureResponse{
-            Message= problemDetails.Title!,
+                Message= problemDetails.Detail!,
                 TraceId= httpContext.TraceIdentifier};
 
             if (problemDetails.Extensions.TryGetValue("errors", out var errors))

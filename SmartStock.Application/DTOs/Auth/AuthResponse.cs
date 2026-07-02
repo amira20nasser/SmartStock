@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace SmartStock.Application.DTOs.Auth;
 
 public sealed class AuthResponse
@@ -8,7 +10,16 @@ public sealed class AuthResponse
 
     public IReadOnlyList<string> Roles { get; set; } = [];
 
-    public string Token { get; set; } = string.Empty;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Token { get; set; } 
 
-    public DateTime ExpiresAt { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateTime? ExpiresAt { get; set; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? RefreshToken { get; set; } = string.Empty;
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateTime? RefreshTokenExpiresAt { get; set; }
 }
+

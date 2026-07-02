@@ -6,7 +6,9 @@ using Microsoft.Extensions.DependencyInjection;
 using SmartStock.Application.Abstractions.Identity;
 using SmartStock.Domain.Configurations;
 using SmartStock.Domain.Entities.Auth;
+using SmartStock.Domain.Repo;
 using SmartStock.Infrastructure.Persistence.Data.Context;
+using SmartStock.Infrastructure.Repo;
 using SmartStock.Infrastructure.Services.Identity;
 using SmartStock.Infrastructure.Services.Security;
 
@@ -50,6 +52,7 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddScoped<IAccessTokenProvider, JwtProvider>();
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
         return services;
     }
 
