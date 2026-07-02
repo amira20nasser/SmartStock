@@ -5,7 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SmartStock.Application.Abstractions.Identity;
 using SmartStock.Domain.Configurations;
-using SmartStock.Domain.Entities;
+using SmartStock.Domain.Entities.Auth;
 using SmartStock.Infrastructure.Persistence.Data.Context;
 using SmartStock.Infrastructure.Services.Identity;
 using SmartStock.Infrastructure.Services.Security;

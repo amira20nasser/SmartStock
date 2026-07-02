@@ -5,6 +5,7 @@ using SmartStock.Application.DTOs.Auth;
 using SmartStock.Application.Exceptions;
 using SmartStock.Domain.Constants;
 using SmartStock.Domain.Entities;
+using SmartStock.Domain.Entities.Auth;
 using SmartStock.Domain.Exceptions;
 
 namespace SmartStock.Application.Services.Auth;

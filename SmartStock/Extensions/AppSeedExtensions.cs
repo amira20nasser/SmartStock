@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using SmartStock.Domain.Entities;
+using SmartStock.Domain.Entities.Auth;
 using SmartStock.Infrastructure.Persistence.Data.Context;
-using SmartStock.Infrastructure.Persistence.Seed;
+using SmartStock.Infrastructure.Persistence.Data.Seed;
 
 namespace SmartStock.Extensions
 {

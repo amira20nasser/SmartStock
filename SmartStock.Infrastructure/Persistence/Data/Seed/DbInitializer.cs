@@ -1,9 +1,10 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using SmartStock.Domain.Entities;
+using SmartStock.Domain.Entities.Auth;
 using SmartStock.Infrastructure.Persistence.Data.Context;
+using SmartStock.Infrastructure.Persistence.Seed;
 
-namespace SmartStock.Infrastructure.Persistence.Seed;
+namespace SmartStock.Infrastructure.Persistence.Data.Seed;
 
 public static class DbInitializer
 {

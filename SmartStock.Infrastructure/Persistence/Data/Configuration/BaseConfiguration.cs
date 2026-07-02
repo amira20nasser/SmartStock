@@ -11,7 +11,12 @@ namespace SmartStock.Infrastructure.Persistence.Data.Configuration
     {
         public virtual void Configure(EntityTypeBuilder<TEntity> builder)
         {
+            builder.HasKey(e => e.Id);
 
+            builder.Property(e => e.CreatedAtUtc)
+             .HasDefaultValueSql("GETUTCDATE()")
+             .ValueGeneratedOnAdd()
+             .IsRequired();
         }
     }
 }

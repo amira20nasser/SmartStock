@@ -7,7 +7,7 @@ using Microsoft.IdentityModel.Tokens;
 using SmartStock.Application.DTOs.Auth;
 using SmartStock.Application.Abstractions.Identity;
 using SmartStock.Domain.Configurations;
-using SmartStock.Domain.Entities;
+using SmartStock.Domain.Entities.Auth;
 
 namespace SmartStock.Infrastructure.Services.Security;
 

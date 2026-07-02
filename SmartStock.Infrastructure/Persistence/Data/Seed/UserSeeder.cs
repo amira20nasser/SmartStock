@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using SmartStock.Domain.Constants;
-using SmartStock.Domain.Entities;
+using SmartStock.Domain.Entities.Auth;
 
-namespace SmartStock.Infrastructure.Persistence.Seed;
+namespace SmartStock.Infrastructure.Persistence.Data.Seed;
 
 public static class UserSeeder
 {

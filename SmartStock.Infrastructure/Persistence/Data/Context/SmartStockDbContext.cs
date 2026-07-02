@@ -1,16 +1,19 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using SmartStock.Domain.Entities;
+using SmartStock.Domain.Entities.Auth;
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Text;
 
 namespace SmartStock.Infrastructure.Persistence.Data.Context
 {
-    public class SmartStockDbContext : IdentityDbContext<ApplicationUser>
+    public class SmartStockDbContext(DbContextOptions<SmartStockDbContext> options) : IdentityDbContext<ApplicationUser>(options)
     {
-        public SmartStockDbContext(DbContextOptions<SmartStockDbContext> options) : base(options)
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            base.OnModelCreating(modelBuilder);
+            modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
         }
 
     }

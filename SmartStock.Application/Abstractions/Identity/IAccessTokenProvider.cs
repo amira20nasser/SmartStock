@@ -1,5 +1,5 @@
 using SmartStock.Application.DTOs.Auth;
-using SmartStock.Domain.Entities;
+using SmartStock.Domain.Entities.Auth;
 
 namespace SmartStock.Application.Abstractions.Identity;
 

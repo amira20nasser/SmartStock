@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using SmartStock.Application.Abstractions.Identity;
-using SmartStock.Domain.Entities;
+using SmartStock.Domain.Entities.Auth;
 
 namespace SmartStock.Infrastructure.Services.Identity;
 

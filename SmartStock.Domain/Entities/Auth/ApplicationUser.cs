@@ -1,8 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
-
-namespace SmartStock.Domain.Entities;
-
+namespace SmartStock.Domain.Entities.Auth;
 public class ApplicationUser : IdentityUser
 {
     [Required, MaxLength(50)]
@@ -12,4 +10,6 @@ public class ApplicationUser : IdentityUser
     public string LastName { get; set; } = string.Empty;
 
     public string? ProfileImage { get; set; }
+
+    public ICollection<RefreshToken> RefreshTokens { get; set; } = new HashSet<RefreshToken>();
 }

@@ -11,7 +11,7 @@ namespace SmartStock.Infrastructure.Repo
 {
     public class UnitOfWork(SmartStockDbContext dbContext) : IUnitOfWork
     {
-        private Dictionary<Type, object> _repos = new();
+        private readonly Dictionary<Type, object> _repos = new();
         public IGenericRepository<TEntity, TKey> GetRepository<TEntity, TKey>() where TEntity : BaseEntity<TKey>
         {
             var type = typeof(TEntity); 
@@ -22,7 +22,7 @@ namespace SmartStock.Infrastructure.Repo
             }
 
             var genericRepo = new GenericRepository<TEntity, TKey>(dbContext);
-                _repos[type] = genericRepo;
+            _repos[type] = genericRepo;
             return genericRepo;
         }
 
