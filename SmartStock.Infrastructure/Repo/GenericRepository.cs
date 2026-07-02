@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Conventions;
+using SmartStock.Domain.Entities;
 using SmartStock.Domain.Repo;
 using SmartStock.Domain.spec;
 using SmartStock.Infrastructure.Persistence.Data.Context;
@@ -10,7 +11,7 @@ using System.Text;
 
 namespace SmartStock.Infrastructure.Repo
 {
-    public class GenericRepository<TEntity, TKey>(SmartStockDbContext db) : IGenericRepository<TEntity, TKey> where TEntity : class
+    public class GenericRepository<TEntity, TKey>(SmartStockDbContext db) : IGenericRepository<TEntity, TKey> where TEntity : BaseEntity<TKey>
     {
         private readonly SmartStockDbContext _db = db;
         private readonly DbSet<TEntity> _dbSet = db.Set<TEntity>();
@@ -41,7 +42,7 @@ namespace SmartStock.Infrastructure.Repo
         }
         public async Task<TEntity?> GetByIdAsync(TKey id, CancellationToken cancellationToken = default)
         {
-            return await _dbSet.FindAsync(id,cancellationToken);
+            return await _dbSet.FindAsync([id], cancellationToken: cancellationToken);
         }
 
         public async Task<IReadOnlyList<TEntity>> ListAsync(ISpecification<TEntity> specification, CancellationToken cancellationToken = default)

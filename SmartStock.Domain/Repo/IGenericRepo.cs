@@ -1,4 +1,5 @@
-﻿using SmartStock.Domain.spec;
+﻿using SmartStock.Domain.Entities;
+using SmartStock.Domain.spec;
 using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
@@ -7,7 +8,7 @@ using System.Text;
 namespace SmartStock.Domain.Repo
 {
     public interface IGenericRepository<TEntity, TKey>
-        where TEntity : class
+        where TEntity : BaseEntity<TKey>
     {
         Task<TEntity?> GetByIdAsync(TKey id, CancellationToken cancellationToken = default);
 

@@ -15,7 +15,6 @@
   <ItemGroup>
     <Folder Include="Authentication\" />
     <Folder Include="Storage\" />
-    <Folder Include="Persistence\Data\Configuration\" />
   </ItemGroup>
 
   <ItemGroup>
