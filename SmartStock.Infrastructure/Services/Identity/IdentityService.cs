@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using SmartStock.Application.Abstractions.Identity;
 using SmartStock.Domain.Entities.Auth;
+using System.Timers;
 
 namespace SmartStock.Infrastructure.Services.Identity;
 
@@ -10,6 +12,7 @@ internal sealed class IdentityService(
 {
     private readonly UserManager<ApplicationUser> _userManager = userManager;
     private readonly RoleManager<IdentityRole> _roleManager = roleManager;
+    public Task<List<ApplicationUser>> GetUsers() => _userManager.Users.ToListAsync();
 
     public Task<ApplicationUser?> FindByEmailAsync(string email) =>
         _userManager.FindByEmailAsync(email);

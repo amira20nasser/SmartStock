@@ -13,6 +13,8 @@ public class AuthProfile : Profile
                 opt => opt.MapFrom(src => src.UserName))
             .ForMember(dest => dest.Email,
                 opt => opt.MapFrom(src => src.Email))
+              .ForMember(dest => dest.userId,
+                opt => opt.MapFrom(src => src.Id))
             .ForMember(dest => dest.Token,
                 opt => opt.Ignore())
             .ForMember(dest => dest.ExpiresAt,

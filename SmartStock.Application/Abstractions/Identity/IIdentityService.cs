@@ -20,4 +20,6 @@ public interface IIdentityService
     Task<bool> RoleExistsAsync(string roleName);
 
     Task<bool> IsInRoleAsync(ApplicationUser user, string roleName);
+    Task<List<ApplicationUser>> GetUsers();
+
 }

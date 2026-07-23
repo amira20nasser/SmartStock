@@ -18,6 +18,7 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
     [ProducesResponseType(typeof(ApiSuccessResponse<AuthResponse>), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ApiFailureResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiFailureResponse), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ApiFailureResponse), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Register([FromBody] RegisterRequest request)
     {
         var result = await _authService.RegisterAsync(request);
@@ -33,6 +34,8 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
     [HttpPost("login")]
     [ProducesResponseType(typeof(ApiSuccessResponse<AuthResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiFailureResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiFailureResponse), StatusCodes.Status500InternalServerError)]
+
     public async Task<IActionResult> Login([FromBody] LoginRequest request)
     {
         var result = await _authService.LoginAsync(request);
@@ -68,6 +71,7 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
     [ProducesResponseType(typeof(ApiFailureResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiFailureResponse), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ApiFailureResponse), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ApiFailureResponse), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> AssignRole([FromBody] AssignRoleRequest request)
     {
         var result = await _authService.AssignRoleAsync(request);
@@ -81,6 +85,8 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
     }
 
     [HttpPost("refresh")]
+    [ProducesResponseType(typeof(ApiSuccessResponse<RefreshTokenResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiFailureResponse), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Refresh(RefreshTokenRequest? req)
     {
         var refreshToken = Request.Cookies["refreshToken"];
@@ -126,6 +132,7 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ApiFailureResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiFailureResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiFailureResponse), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Logout([FromBody] LogoutRequest? request)
     {
         var refreshToken = Request.Cookies["refreshToken"];
@@ -156,6 +163,8 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
             });
         }
 
-        return NoContent();
+        return NoContent(); 
     }
+    
+    
 }
