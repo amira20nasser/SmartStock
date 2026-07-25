@@ -60,7 +60,15 @@ public sealed class AuthService(
 
         if (user is null || !await identityService.CheckPasswordAsync(user, request.Password))
             throw new UnauthorizedException("Invalid email or password.");
-        
+        if(user.AccountStatus == Domain.Enums.AccountStatus.Pending)
+        {
+            throw new UnauthorizedException("Your account is not activated yet.");
+
+        }
+        else if(user.AccountStatus == Domain.Enums.AccountStatus.Rejected)
+        {
+            throw new UnauthorizedException("Your account has been rejected.");
+        }
         var roles = await identityService.GetRolesAsync(user);
         var token = await jwtTokenService.GenerateAccessTokenAsync(user);
         var refreshToken = await refreshTokenService.CreateAsync(user.Id);
@@ -73,25 +81,33 @@ public sealed class AuthService(
         response.RefreshTokenExpiresAt = refreshToken.ExpiresAt.ToLocalTime();
         return response;
     }
+    private bool CheckActiveAccount()
+    {
 
+        return false;
+    }
     public async Task<AssignRoleResponse> AssignRoleAsync(AssignRoleRequest request)
     {
         var user = await identityService.FindByIdAsync(request.UserId) ?? throw new NotFoundException("User was not found.");
-
-        if (!await identityService.RoleExistsAsync(request.RoleName))
+        var roleName = request.RoleName.ToString();
+        if(roleName is null)
+        {
+            throw new ValidationException("Role is invalid !");
+        }
+        if (!await identityService.RoleExistsAsync(roleName))
             throw new NotFoundException("Role was not found.");
 
-        if (await identityService.IsInRoleAsync(user, request.RoleName))
+        if (await identityService.IsInRoleAsync(user, roleName))
             throw new ConflictException($"User is already assigned to role '{request.RoleName}'.");
 
-        var assignResult = await identityService.AddToRoleAsync(user, request.RoleName);
+        var assignResult = await identityService.AddToRoleAsync(user, roleName);
         if (!assignResult.Succeeded)
         {
             throw new ValidationException(assignResult.Errors.Select(error => error.Description));
         }
 
         var response = mapper.Map<AssignRoleResponse>(user);
-        response.AssignedRole = request.RoleName;
+        response.AssignedRole = roleName;
         return response;
     }
 
