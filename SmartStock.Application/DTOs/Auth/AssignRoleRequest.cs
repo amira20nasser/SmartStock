@@ -9,6 +9,5 @@ public sealed class AssignRoleRequest
     public string UserId { get; set; } = string.Empty;
 
     [Required]
-    [EnumDataType(typeof(Roles))]
-    public Roles RoleName { get; set; } = default!;
+    public string RoleName { get; set; } = string.Empty;
 }

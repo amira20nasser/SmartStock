@@ -1,7 +1,8 @@
-using SmartStock.Extensions;
 using SmartStock.Application;
-using SmartStock.Infrastructure;
 using SmartStock.Configurations;
+using SmartStock.Extensions;
+using SmartStock.Infrastructure;
+using System.Text.Json.Serialization;
 
 namespace SmartStock
 {
@@ -12,7 +13,10 @@ namespace SmartStock
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
-            builder.Services.AddControllers();
+            builder.Services.AddControllers().AddJsonOptions(options =>
+            {
+                options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+            });
 
             // API Documentations
             builder.Services.AddEndpointsApiExplorer(); // Required only for mimal APIs

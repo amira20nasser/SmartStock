@@ -66,28 +66,24 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
     }
 
     [Authorize(Roles = Roles.Admin)]
-    [HttpPost("/api/users/{userId}/roles")]
+    [HttpPost("assign-role")]
     [ProducesResponseType(typeof(ApiSuccessResponse<AssignRoleResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiFailureResponse), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(ApiFailureResponse), StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(typeof(ApiFailureResponse), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ApiFailureResponse), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ApiFailureResponse), StatusCodes.Status409Conflict)]
     [ProducesResponseType(typeof(ApiFailureResponse), StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<ApiSuccessResponse<AssignRoleResponse>>> AssignRole(
-      string userId,
-      [FromBody] AssignRoleRequest request)
+    public async Task<IActionResult> AssignRole([FromBody] AssignRoleRequest request)
     {
-        request.UserId = userId;
-
-        var response = await _authService.AssignRoleAsync(request);
-
-        return Ok(new ApiSuccessResponse<AssignRoleResponse>
-        {
-            Data = response,
-            Message = "Role assigned successfully."
-        });
+        var result = await _authService.AssignRoleAsync(request);
+        return Ok(
+            new ApiSuccessResponse<AssignRoleResponse>()
+            {
+                Data = result,
+                Message = "Role assigned successfully."
+            }
+        );
     }
+
     [HttpPost("refresh")]
     [ProducesResponseType(typeof(ApiSuccessResponse<RefreshTokenResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiFailureResponse), StatusCodes.Status500InternalServerError)]
