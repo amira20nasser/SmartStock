@@ -18,6 +18,7 @@ public static class DependencyInjection
         services.AddScoped<IRefreshTokenService, RefreshTokenService>();
         services.AddScoped<ISetupService, SetupService>();
         services.AddScoped<IProductService, ProductService>();
+        services.AddScoped<IWarehouseService, WarehouseService>();
         services.AddAutoMapper(cfg => { }, typeof(AuthProfile));
 
         return services;
