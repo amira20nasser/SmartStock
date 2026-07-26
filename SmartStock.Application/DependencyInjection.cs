@@ -1,8 +1,8 @@
 ﻿using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using SmartStock.Application.Abstractions.Services.Auth;
+using SmartStock.Application.Mapping;
+using SmartStock.Application.Services.Auth;
 
 namespace SmartStock.Application;
 
@@ -12,6 +12,10 @@ public static class DependencyInjection
         this IServiceCollection services)
     {
         ///only Application services are registered here.
+        services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IRefreshTokenService, RefreshTokenService>();
+        services.AddScoped<ISetupService, SetupService>();
+        services.AddAutoMapper(cfg => { }, typeof(AuthProfile));
 
         return services;
     }

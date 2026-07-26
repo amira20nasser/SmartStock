@@ -1,24 +1,28 @@
 ﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using SmartStock.Application.Exceptions;
 using SmartStock.Configurations;
+using SmartStock.Domain.Configurations;
 using System.Text;
 namespace SmartStock.Extensions
 {
     public static class AuthenticationExtensions
     {
-        public static IServiceCollection AddJwtAuthentication(
+        public static IServiceCollection AddAuthenticationConfigurations(
             this IServiceCollection services,
             IConfiguration configuration)
         {
             var jwt = configuration
                 .GetSection(JwtOptions.SectionName)
-                .Get<JwtOptions>()!;
+                .Get<JwtOptions>() ?? throw new NotFoundException("Jwt options is not found");
 
             services.Configure<JwtOptions>(
                 configuration.GetSection(JwtOptions.SectionName));
 
             services
-                .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                .AddAuthentication(options => { 
+                    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme; 
+                })
                 .AddJwtBearer(options =>
                 {
                     options.TokenValidationParameters = new TokenValidationParameters

@@ -7,12 +7,20 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Abstraction\" />
-    <Folder Include="Implementation\" />
-    <Folder Include="DTOs\" />
-    <Folder Include="Features\" />
-    <Folder Include="Interfaces\" />
+    <Compile Remove="Abstraction\**" />
+    <Compile Remove="Features\**" />
+    <Compile Remove="Implementation\**" />
+    <EmbeddedResource Remove="Abstraction\**" />
+    <EmbeddedResource Remove="Features\**" />
+    <EmbeddedResource Remove="Implementation\**" />
+    <None Remove="Abstraction\**" />
+    <None Remove="Features\**" />
+    <None Remove="Implementation\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Folder Include="Behaviors\" />
+    <Folder Include="Common\" />
     <Folder Include="Validators\" />
   </ItemGroup>
 

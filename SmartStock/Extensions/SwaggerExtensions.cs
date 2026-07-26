@@ -56,7 +56,8 @@ namespace SmartStock.Extensions
                 options.RoutePrefix = "docs";
                 options.SpecUrl("/swagger/v1/swagger.json");
                 options.DocumentTitle = "SmartStock API Documentation";
-            }); return app;
+            }); 
+            return app;
         }
     }
 }
