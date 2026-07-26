@@ -16,7 +16,6 @@ public static class DbInitializer
         await context.Database.MigrateAsync();
 
         await RoleSeeder.SeedAsync(roleManager);
-        await UserSeeder.SeedAsync(userManager);
         //await DataSeeder.SeedAsync(context);
     }
 }

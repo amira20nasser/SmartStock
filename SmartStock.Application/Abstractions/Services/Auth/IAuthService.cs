@@ -11,5 +11,9 @@ public interface IAuthService
 
     Task<AssignRoleResponse> AssignRoleAsync(AssignRoleRequest request);
 
+    Task<AssignRoleResponse> ApproveRegistrationAsync(AssignRoleRequest request);
+
+    Task RejectRegistrationAsync(string userId);
+
     Task<RefreshTokenResponse> RefreshToken(RefreshTokenRequest request);
 }

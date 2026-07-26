@@ -40,17 +40,10 @@ public sealed class AuthService(
             throw new ValidationException(createResult.Errors.Select(error => error.Description));
         }
 
-        var assignRoleResult = await identityService.AddToRoleAsync(user, Roles.User);
-        if (!assignRoleResult.Succeeded)
-        {
-            throw new ValidationException(assignRoleResult.Errors.Select(error => error.Description));
-        }
-
-        var roles = await identityService.GetRolesAsync(user);
         var response = mapper.Map<AuthResponse>(user);
         //response.Token = token.Token;
         //response.ExpiresAt = token.ExpiresAt;
-        response.Roles = roles;
+        response.Roles = [];
         return response;
     }
 
@@ -109,6 +102,49 @@ public sealed class AuthService(
         var response = mapper.Map<AssignRoleResponse>(user);
         response.AssignedRole = roleName;
         return response;
+    }
+
+    public async Task<AssignRoleResponse> ApproveRegistrationAsync(AssignRoleRequest request)
+    {
+        var user = await identityService.FindByIdAsync(request.UserId)
+            ?? throw new NotFoundException("User was not found.");
+
+        if (user.AccountStatus != Domain.Enums.AccountStatus.Pending)
+            throw new ConflictException("Only pending registrations can be approved.");
+
+        var roleName = request.RoleName;
+        if (!Roles.All.Contains(roleName))
+            throw new ValidationException("Role is invalid.");
+
+        if (!await identityService.RoleExistsAsync(roleName))
+            throw new NotFoundException("Role was not found.");
+
+        var roleResult = await identityService.AddToRoleAsync(user, roleName);
+        if (!roleResult.Succeeded)
+            throw new ValidationException(roleResult.Errors.Select(error => error.Description));
+
+        user.AccountStatus = Domain.Enums.AccountStatus.Active;
+        var updateResult = await identityService.UpdateUserAsync(user);
+        if (!updateResult.Succeeded)
+            throw new ValidationException(updateResult.Errors.Select(error => error.Description));
+
+        var response = mapper.Map<AssignRoleResponse>(user);
+        response.AssignedRole = roleName;
+        return response;
+    }
+
+    public async Task RejectRegistrationAsync(string userId)
+    {
+        var user = await identityService.FindByIdAsync(userId)
+            ?? throw new NotFoundException("User was not found.");
+
+        if (user.AccountStatus != Domain.Enums.AccountStatus.Pending)
+            throw new ConflictException("Only pending registrations can be rejected.");
+
+        user.AccountStatus = Domain.Enums.AccountStatus.Rejected;
+        var updateResult = await identityService.UpdateUserAsync(user);
+        if (!updateResult.Succeeded)
+            throw new ValidationException(updateResult.Errors.Select(error => error.Description));
     }
 
     public async Task<RefreshTokenResponse> RefreshToken(RefreshTokenRequest request)

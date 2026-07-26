@@ -43,4 +43,6 @@ internal sealed class IdentityService(
 
     public Task<bool> IsInRoleAsync(ApplicationUser user, string roleName) => _userManager.IsInRoleAsync(user, roleName);
 
+    public Task<IdentityResult> UpdateUserAsync(ApplicationUser user) => _userManager.UpdateAsync(user);
+
 }

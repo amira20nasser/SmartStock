@@ -10,7 +10,7 @@ public static class RoleSeeder
         string[] roles =
         {
             Roles.Admin,
-            Roles.InventoryManager,
+            Roles.WarehouseManager,
             Roles.WarehouseStaff,
             Roles.User,
         };

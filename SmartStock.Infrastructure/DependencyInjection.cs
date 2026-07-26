@@ -16,9 +16,6 @@ namespace SmartStock.Infrastructure;
 
 public static class ServiceCollectionExtensions
 {
-
-    public static class DependencyInjection
-    {
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
         IConfiguration configuration)

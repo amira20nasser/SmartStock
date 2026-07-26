@@ -21,5 +21,6 @@ public interface IIdentityService
 
     Task<bool> IsInRoleAsync(ApplicationUser user, string roleName);
     Task<List<ApplicationUser>> GetUsers();
+    Task<IdentityResult> UpdateUserAsync(ApplicationUser user);
 
 }

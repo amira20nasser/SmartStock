@@ -4,10 +4,6 @@ using SmartStock.Extensions;
 using SmartStock.Infrastructure;
 using System.Text.Json.Serialization;
 
-using SmartStock.Extensions;
-using SmartStock.Application;
-using SmartStock.Infrastructure;
-
 namespace SmartStock
 {
     public class Program
@@ -29,6 +25,7 @@ namespace SmartStock
             // DI
             builder.Services.AddApplication();
             builder.Services.AddInfrastructure(builder.Configuration);
+            builder.Services.AddScoped<SmartStock.Middlewares.RequireSetupMiddleware>();
 
             // Auth
             builder.Services.AddAuthenticationConfigurations(builder.Configuration);
@@ -38,6 +35,8 @@ namespace SmartStock
             builder.Services.AddProblemDetails();
 
             var app = builder.Build();
+
+            app.SeedDatabaseAsync().GetAwaiter().GetResult();
 
             // Use Exceptions 
             app.UseExceptionHandler();
@@ -52,6 +51,9 @@ namespace SmartStock
 
             app.UseHttpsRedirection();
 
+            app.UseMiddleware<SmartStock.Middlewares.RequireSetupMiddleware>();
+
+            app.UseAuthentication();
             app.UseAuthorization();
 
 

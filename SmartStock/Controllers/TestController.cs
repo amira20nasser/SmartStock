@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
-using SmartStock.Configurations;
 using SmartStock.Domain.Configurations;
 
 namespace SmartStock.Controllers

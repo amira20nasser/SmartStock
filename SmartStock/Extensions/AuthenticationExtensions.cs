@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using SmartStock.Application.Exceptions;
-using SmartStock.Configurations;
 using SmartStock.Domain.Configurations;
 using System.Text;
 namespace SmartStock.Extensions
