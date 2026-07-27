@@ -21,6 +21,7 @@ public static class DependencyInjection
         services.AddScoped<IWarehouseService, WarehouseService>();
         services.AddScoped<ISupplierService, SupplierService>();
         services.AddScoped<ICustomerService, CustomerService>();
+        services.AddScoped<IStockService, StockService>();
         services.AddAutoMapper(cfg => { }, typeof(AuthProfile));
 
         return services;
